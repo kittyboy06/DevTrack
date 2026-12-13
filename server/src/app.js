@@ -5,6 +5,10 @@ import rateLimit from 'express-rate-limit';
 import healthRouter from './routes/health.js';
 import authRouter from './routes/auth.js';
 import organizationsRouter from './routes/organizations.js';
+import projectsRouter from './routes/projects.js';
+import tasksRouter from './routes/tasks.js';
+import dashboardRouter from './routes/dashboard.js';
+import activityRouter from './routes/activity.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 /**
@@ -39,9 +43,22 @@ export function createApp(config) {
     message: { error: { message: 'Too many authentication attempts. Try again later.' } }
   });
 
+  const apiLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 300,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: () => config.nodeEnv === 'test',
+    message: { error: { message: 'Too many API requests. Try again later.' } }
+  });
+
   app.use('/api/health', healthRouter);
   app.use('/api/auth', authLimiter, authRouter);
-  app.use('/api/organizations', organizationsRouter);
+  app.use('/api/organizations', apiLimiter, organizationsRouter);
+  app.use('/api/projects', apiLimiter, projectsRouter);
+  app.use('/api/tasks', apiLimiter, tasksRouter);
+  app.use('/api/dashboard', apiLimiter, dashboardRouter);
+  app.use('/api/activity', apiLimiter, activityRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

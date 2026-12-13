@@ -4,6 +4,29 @@ import { User } from '../models/User.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { listUserMemberships } from './authService.js';
 
+// Per-organization in-process mutex to serialize admin membership mutations
+// without requiring a MongoDB replica-set transaction.
+const orgLocks = new Map();
+
+async function withOrgLock(orgId, fn) {
+  const key = String(orgId);
+  const previous = orgLocks.get(key) || Promise.resolve();
+  let release;
+  const next = new Promise((resolve) => {
+    release = resolve;
+  });
+  orgLocks.set(key, next);
+  try {
+    await previous;
+    return await fn();
+  } finally {
+    release();
+    if (orgLocks.get(key) === next) {
+      orgLocks.delete(key);
+    }
+  }
+}
+
 export async function getOrganizationsForUser(userId) {
   return listUserMemberships(userId);
 }
@@ -110,41 +133,76 @@ export async function updateOrganizationMemberRole(orgId, memberId, { role }) {
     throw new AppError(400, 'Role must be admin, lead, or member.');
   }
 
-  const membership = await Membership.findOne({
-    _id: memberId,
-    organization: orgId
+  return withOrgLock(orgId, async () => {
+    const membership = await Membership.findOne({
+      _id: memberId,
+      organization: orgId
+    });
+
+    if (!membership) {
+      throw new AppError(404, 'Organization member not found.');
+    }
+
+    const previousRole = membership.role;
+    if (role !== 'admin') {
+      await ensureNotLastAdmin(orgId, membership, 'demote');
+    }
+
+    membership.role = role;
+    await membership.save();
+
+    if (previousRole === 'admin' && role !== 'admin') {
+      const remainingAdmins = await Membership.countDocuments({
+        organization: orgId,
+        role: 'admin'
+      });
+      if (remainingAdmins < 1) {
+        membership.role = previousRole;
+        await membership.save();
+        throw new AppError(400, 'Cannot demote the last organization administrator.');
+      }
+    }
+
+    await membership.populate('user', '_id name email');
+
+    return {
+      _id: membership._id,
+      role: membership.role,
+      joinedAt: membership.joinedAt,
+      user: membership.user
+    };
   });
-
-  if (!membership) {
-    throw new AppError(404, 'Organization member not found.');
-  }
-
-  if (role !== 'admin') {
-    await ensureNotLastAdmin(orgId, membership, 'demote');
-  }
-
-  membership.role = role;
-  await membership.save();
-  await membership.populate('user', '_id name email');
-
-  return {
-    _id: membership._id,
-    role: membership.role,
-    joinedAt: membership.joinedAt,
-    user: membership.user
-  };
 }
 
 export async function removeOrganizationMember(orgId, memberId) {
-  const membership = await Membership.findOne({
-    _id: memberId,
-    organization: orgId
+  return withOrgLock(orgId, async () => {
+    const membership = await Membership.findOne({
+      _id: memberId,
+      organization: orgId
+    });
+
+    if (!membership) {
+      throw new AppError(404, 'Organization member not found.');
+    }
+
+    await ensureNotLastAdmin(orgId, membership, 'remove');
+    await Membership.deleteOne({ _id: membership._id });
+
+    if (membership.role === 'admin') {
+      const remainingAdmins = await Membership.countDocuments({
+        organization: orgId,
+        role: 'admin'
+      });
+      if (remainingAdmins < 1) {
+        await Membership.create({
+          _id: membership._id,
+          user: membership.user,
+          organization: membership.organization,
+          role: membership.role,
+          joinedAt: membership.joinedAt
+        });
+        throw new AppError(400, 'Cannot remove the last organization administrator.');
+      }
+    }
   });
-
-  if (!membership) {
-    throw new AppError(404, 'Organization member not found.');
-  }
-
-  await ensureNotLastAdmin(orgId, membership, 'remove');
-  await Membership.deleteOne({ _id: membership._id });
 }

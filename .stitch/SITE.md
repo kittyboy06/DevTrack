@@ -19,8 +19,8 @@
 
 ## 4. Sitemap
 - [x] `dashboard` — Organization & team progress overview, KPI cards, status distribution, overdue list, recent activity feed
-- [ ] `project-board` — Project detail header + 5-column Kanban status board + task slide-over/modal
-- [ ] `tasks` — Cross-project task table/list with search bar and composable filters + clear-filters empty state
+- [x] `project-board` — Project detail header + 5-column Kanban status board + task slide-over/modal
+- [x] `tasks` — Cross-project task table/list with search bar and composable filters + clear-filters empty state
 - [ ] `teams` — Teams directory, member chips, create/edit team modal
 - [ ] `organization` — Organization members list, add-member-by-email form, role management (`admin` / `lead` / `member`)
 - [ ] `login` — Clean centered sign-in card with validation and sign-up link

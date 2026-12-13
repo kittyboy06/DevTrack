@@ -5,6 +5,7 @@ import { requireOrgMembershipFromParam } from '../middleware/orgContext.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { validateObjectId } from '../middleware/validateObjectId.js';
 import * as orgController from '../controllers/organizationController.js';
+import teamsRouter from './teams.js';
 
 const router = Router();
 
@@ -41,5 +42,7 @@ router.delete(
   validateObjectId('memberId'),
   asyncHandler(orgController.deleteMember)
 );
+
+router.use('/:orgId/teams', requireOrgMembershipFromParam('orgId'), teamsRouter);
 
 export default router;

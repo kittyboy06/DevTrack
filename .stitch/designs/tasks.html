@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tasks — DevTrack</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed": "#001d31",
+            "surface-tint": "#0053db",
+            "surface-dim": "#d2d9f4",
+            "outline": "#737686",
+            "primary-container": "#2563eb",
+            "surface-bright": "#faf8ff",
+            "on-surface-variant": "#434655",
+            "error-container": "#ffdad6",
+            "secondary-container": "#5bb8fe",
+            "on-tertiary-fixed": "#002109",
+            "outline-variant": "#c3c6d7",
+            "on-secondary-fixed-variant": "#004b73",
+            "surface-container-highest": "#dae2fd",
+            "tertiary-fixed-dim": "#62df7d",
+            "on-tertiary": "#ffffff",
+            "surface-container": "#eaedff",
+            "error": "#ba1a1a",
+            "secondary": "#006398",
+            "tertiary-fixed": "#7ffc97",
+            "tertiary-container": "#007f36",
+            "on-primary": "#ffffff",
+            "inverse-primary": "#b4c5ff",
+            "on-error-container": "#93000a",
+            "on-tertiary-container": "#c7ffca",
+            "tertiary": "#006329",
+            "on-tertiary-fixed-variant": "#005320",
+            "on-error": "#ffffff",
+            "surface-container-high": "#e2e7ff",
+            "surface-variant": "#dae2fd",
+            "secondary-fixed-dim": "#93ccff",
+            "on-secondary-container": "#00476e",
+            "surface": "#faf8ff",
+            "on-surface": "#131b2e",
+            "surface-container-low": "#f2f3ff",
+            "inverse-on-surface": "#eef0ff",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-container": "#eeefff",
+            "on-primary-fixed-variant": "#003ea8",
+            "primary-fixed": "#dbe1ff",
+            "on-background": "#131b2e",
+            "background": "#faf8ff",
+            "secondary-fixed": "#cce5ff",
+            "primary": "#004ac6",
+            "on-secondary": "#ffffff",
+            "primary-fixed-dim": "#b4c5ff",
+            "inverse-surface": "#283044",
+            "on-primary-fixed": "#00174b"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "gutter": "1rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "mono-sm": ["JetBrains Mono"],
+            "body-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "title-md": ["Inter"],
+            "mono-md": ["JetBrains Mono"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "label-lg": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "mono-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "title-md": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "mono-md": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+      font-size: 16px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen">
+<!-- Left Persistent Sidebar (240px) -->
+<aside class="fixed left-0 top-0 h-full w-60 bg-surface-container-low dark:bg-inverse-surface border-r border-outline-variant dark:border-outline z-30">
+<div class="flex flex-col justify-between h-full p-4">
+<div class="space-y-6">
+<!-- Brand & Org Switcher -->
+<div class="space-y-3">
+<div class="flex items-center justify-between px-2">
+<span class="text-headline-md font-headline-md text-on-surface dark:text-inverse-on-surface tracking-tight">DevTrack</span>
+<span class="px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-md text-label-md">Admin</span>
+</div>
+<button class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant hover:bg-surface-container transition-colors text-left" type="button">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-6 h-6 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label-md text-label-md shrink-0">N</div>
+<div class="truncate">
+<div class="font-label-lg text-label-lg text-on-surface truncate">Northstar Engineering</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant shrink-0">unfold_more</span>
+</button>
+</div>
+<!-- Navigation Items -->
+<nav aria-label="Main navigation" class="space-y-1">
+<a class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-200" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-200" href="#">
+<span class="material-symbols-outlined">folder</span>
+<span>Projects</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-label-lg font-label-lg bg-surface-container-lowest border border-outline-variant text-primary dark:text-inverse-primary font-bold active:scale-[0.98] transition-all duration-200" href="#">
+<span class="material-symbols-outlined">check_box</span>
+<span>Tasks</span>
+</a>
+<a class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-200" href="#">
+<span class="material-symbols-outlined">group</span>
+<span>Teams</span>
+</a>
+<a class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-200" href="#">
+<span class="material-symbols-outlined">business</span>
+<span>Organization</span>
+</a>
+</nav>
+</div>
+<!-- User Profile Footer -->
+<div class="pt-4 border-t border-outline-variant space-y-2">
+<div class="flex items-center gap-2.5 px-2 py-1.5">
+<div class="w-7 h-7 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center font-label-md text-label-md shrink-0">AK</div>
+<div class="min-w-0">
+<div class="font-label-lg text-label-lg text-on-surface truncate">Afsal Khan</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">afsal@northstar.dev</div>
+</div>
+</div>
+<a class="flex items-center gap-3 px-2.5 py-2 rounded-lg text-label-lg font-label-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-200" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span>Sign Out</span>
+</a>
+</div>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="pl-60 min-h-screen flex flex-col">
+<!-- Top Header (60px) -->
+<header class="h-[60px] bg-surface-bright dark:bg-inverse-surface border-b border-outline-variant dark:border-outline flex justify-between items-center w-full px-6 py-3 sticky top-0 z-20">
+<div class="flex items-center gap-3">
+<h1 class="text-headline-md font-headline-md text-on-surface dark:text-inverse-on-surface">Tasks</h1>
+<span class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant font-mono-sm text-mono-sm text-on-surface-variant tabular-nums" id="matching-count">24 matching</span>
+</div>
+<div class="flex items-center gap-3">
+<button class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-container text-on-primary-container font-label-lg text-label-lg hover:bg-primary active:scale-[0.98] transition-all duration-200" type="button">
+<span class="material-symbols-outlined">add</span>
+<span>+ New task</span>
+</button>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="flex-1 p-6 space-y-4 max-w-[1200px] w-full mx-auto">
+<!-- Composable Filter Toolbar Card -->
+<section aria-label="Task filters" class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 space-y-3">
+<div class="flex flex-wrap items-center gap-3">
+<!-- Search Input -->
+<div class="relative flex-1 min-w-[260px]">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">search</span>
+<input class="w-full pl-9 pr-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container" id="filter-search" placeholder="Search title or description" type="text"/>
+</div>
+<!-- Project Filter -->
+<select class="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-lg text-label-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container" id="filter-project">
+<option value="">Project: All</option>
+<option value="Core API v3">Core API v3</option>
+<option value="Auth &amp; SSO Migration">Auth &amp; SSO Migration</option>
+<option value="Telemetry Pipeline">Telemetry Pipeline</option>
+<option value="Billing Engine">Billing Engine</option>
+</select>
+<!-- Team Filter -->
+<select class="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-lg text-label-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container" id="filter-team">
+<option value="">Team: All</option>
+<option value="Platform">Platform</option>
+<option value="Identity">Identity</option>
+<option value="Data">Data</option>
+<option value="Payments">Payments</option>
+</select>
+<!-- Assignee Filter -->
+<select class="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-lg text-label-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container" id="filter-assignee">
+<option value="">Assignee: All</option>
+<option value="Afsal Khan">Afsal Khan</option>
+<option value="Maya Lin">Maya Lin</option>
+<option value="Devon Brooks">Devon Brooks</option>
+<option value="Priya Nair">Priya Nair</option>
+</select>
+<!-- Status Filter -->
+<select class="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-lg text-label-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container" id="filter-status">
+<option value="">Status: All</option>
+<option value="Backlog">Backlog</option>
+<option value="To Do">To Do</option>
+<option value="In Progress">In Progress</option>
+<option value="In Review">In Review</option>
+<option value="Done">Done</option>
+</select>
+<!-- Priority Filter -->
+<select class="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-lg text-label-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container" id="filter-priority">
+<option value="">Priority: All</option>
+<option value="High">High</option>
+<option value="Medium">Medium</option>
+<option value="Low">Low</option>
+</select>
+<!-- Due State Filter -->
+<select class="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-lg text-label-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container" id="filter-due">
+<option value="">Due: All</option>
+<option value="Overdue">Overdue</option>
+<option value="Upcoming">Upcoming</option>
+</select>
+<!-- Clear Filters -->
+<button class="px-2 py-1.5 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" id="clear-filters" type="button">
+            Clear filters
+          </button>
+</div>
+</section>
+<!-- Task Ledger Table Card -->
+<section aria-label="Task ledger" class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="py-2.5 px-4 font-label-md text-label-md text-on-surface-variant">Task</th>
+<th class="py-2.5 px-4 font-label-md text-label-md text-on-surface-variant">Project</th>
+<th class="py-2.5 px-4 font-label-md text-label-md text-on-surface-variant">Status</th>
+<th class="py-2.5 px-4 font-label-md text-label-md text-on-surface-variant">Priority</th>
+<th class="py-2.5 px-4 font-label-md text-label-md text-on-surface-variant">Assignee</th>
+<th class="py-2.5 px-4 font-label-md text-label-md text-on-surface-variant text-right">Due Date</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant" id="task-table-body">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low transition-colors task-row" data-assignee="Afsal Khan" data-due="Overdue" data-priority="High" data-project="Core API v3" data-status="In Progress" data-team="Platform">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<span class="font-mono-sm text-mono-sm text-on-surface-variant tabular-nums">API-412</span>
+<span class="font-title-md text-title-md text-on-surface">Enforce idempotency keys on POST /v3/webhooks</span>
+</div>
+</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Core API v3</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-primary-container">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                    In Progress
+                  </span>
+</td>
+<td class="py-3 px-4 font-label-md text-label-md text-error">High</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface">Afsal Khan</td>
+<td class="py-3 px-4 font-mono-sm text-mono-sm text-error text-right tabular-nums">2025-02-18</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low transition-colors task-row" data-assignee="Maya Lin" data-due="Upcoming" data-priority="High" data-project="Auth &amp; SSO Migration" data-status="In Review" data-team="Identity">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<span class="font-mono-sm text-mono-sm text-on-surface-variant tabular-nums">AUTH-189</span>
+<span class="font-title-md text-title-md text-on-surface">Rotate SAML 2.0 signing certificates for EU tenants</span>
+</div>
+</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Auth &amp; SSO Migration</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-secondary">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    In Review
+                  </span>
+</td>
+<td class="py-3 px-4 font-label-md text-label-md text-error">High</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface">Maya Lin</td>
+<td class="py-3 px-4 font-mono-sm text-mono-sm text-on-surface-variant text-right tabular-nums">2025-02-24</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low transition-colors task-row" data-assignee="Devon Brooks" data-due="Upcoming" data-priority="Medium" data-project="Telemetry Pipeline" data-status="To Do" data-team="Data">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<span class="font-mono-sm text-mono-sm text-on-surface-variant tabular-nums">TEL-304</span>
+<span class="font-title-md text-title-md text-on-surface">Add ClickHouse partition pruning for 90-day trace queries</span>
+</div>
+</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Telemetry Pipeline</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-secondary">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    To Do
+                  </span>
+</td>
+<td class="py-3 px-4 font-label-md text-label-md text-on-surface-variant">Medium</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface">Devon Brooks</td>
+<td class="py-3 px-4 font-mono-sm text-mono-sm text-on-surface-variant text-right tabular-nums">2025-02-27</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-low transition-colors task-row" data-assignee="Priya Nair" data-due="Overdue" data-priority="High" data-project="Billing Engine" data-status="In Progress" data-team="Payments">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<span class="font-mono-sm text-mono-sm text-on-surface-variant tabular-nums">BIL-097</span>
+<span class="font-title-md text-title-md text-on-surface">Reconcile metered seat overages with Stripe invoice webhooks</span>
+</div>
+</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Billing Engine</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-primary-container">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                    In Progress
+                  </span>
+</td>
+<td class="py-3 px-4 font-label-md text-label-md text-error">High</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface">Priya Nair</td>
+<td class="py-3 px-4 font-mono-sm text-mono-sm text-error text-right tabular-nums">2025-02-19</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-low transition-colors task-row" data-assignee="Afsal Khan" data-due="Upcoming" data-priority="Medium" data-project="Core API v3" data-status="Done" data-team="Platform">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<span class="font-mono-sm text-mono-sm text-on-surface-variant tabular-nums">API-398</span>
+<span class="font-title-md text-title-md text-on-surface">Deprecate legacy v2 rate-limit headers in edge gateway</span>
+</div>
+</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Core API v3</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-tertiary">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                    Done
+                  </span>
+</td>
+<td class="py-3 px-4 font-label-md text-label-md text-on-surface-variant">Medium</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface">Afsal Khan</td>
+<td class="py-3 px-4 font-mono-sm text-mono-sm text-on-surface-variant text-right tabular-nums">2025-02-21</td>
+</tr>
+<!-- Row 6 -->
+<tr class="hover:bg-surface-container-low transition-colors task-row" data-assignee="Maya Lin" data-due="Upcoming" data-priority="Low" data-project="Auth &amp; SSO Migration" data-status="Backlog" data-team="Identity">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<span class="font-mono-sm text-mono-sm text-on-surface-variant tabular-nums">AUTH-201</span>
+<span class="font-title-md text-title-md text-on-surface">Audit SCIM group sync latency for Okta enterprise workspaces</span>
+</div>
+</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Auth &amp; SSO Migration</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-on-surface-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                    Backlog
+                  </span>
+</td>
+<td class="py-3 px-4 font-label-md text-label-md text-on-surface-variant">Low</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface">Maya Lin</td>
+<td class="py-3 px-4 font-mono-sm text-mono-sm text-on-surface-variant text-right tabular-nums">2025-03-04</td>
+</tr>
+<!-- Row 7 -->
+<tr class="hover:bg-surface-container-low transition-colors task-row" data-assignee="Devon Brooks" data-due="Upcoming" data-priority="Medium" data-project="Telemetry Pipeline" data-status="In Review" data-team="Data">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<span class="font-mono-sm text-mono-sm text-on-surface-variant tabular-nums">TEL-311</span>
+<span class="font-title-md text-title-md text-on-surface">Emit OpenTelemetry span attributes for Kafka consumer lag</span>
+</div>
+</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Telemetry Pipeline</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-secondary">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    In Review
+                  </span>
+</td>
+<td class="py-3 px-4 font-label-md text-label-md text-on-surface-variant">Medium</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface">Devon Brooks</td>
+<td class="py-3 px-4 font-mono-sm text-mono-sm text-on-surface-variant text-right tabular-nums">2025-02-26</td>
+</tr>
+<!-- Row 8 -->
+<tr class="hover:bg-surface-container-low transition-colors task-row" data-assignee="Priya Nair" data-due="Upcoming" data-priority="Low" data-project="Billing Engine" data-status="To Do" data-team="Payments">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<span class="font-mono-sm text-mono-sm text-on-surface-variant tabular-nums">BIL-105</span>
+<span class="font-title-md text-title-md text-on-surface">Export monthly VAT breakdown CSV for EU finance team</span>
+</div>
+</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Billing Engine</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1.5 font-label-md text-label-md text-secondary">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    To Do
+                  </span>
+</td>
+<td class="py-3 px-4 font-label-md text-label-md text-on-surface-variant">Low</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface">Priya Nair</td>
+<td class="py-3 px-4 font-mono-sm text-mono-sm text-on-surface-variant text-right tabular-nums">2025-03-08</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="px-4 py-3 bg-surface-container-low border-t border-outline-variant flex items-center justify-between">
+<span class="font-mono-sm text-mono-sm text-on-surface-variant tabular-nums">Page 1 of 3</span>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-lg text-label-lg text-on-surface-variant opacity-50 cursor-not-allowed" disabled="" type="button">
+              Previous
+            </button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-lg text-label-lg text-on-surface hover:bg-surface-container transition-colors" type="button">
+              Next
+            </button>
+</div>
+</div>
+</section>
+</main>
+</div>
+<script>
+    (function () {
+      const searchInput = document.getElementById('filter-search');
+      const projectSelect = document.getElementById('filter-project');
+      const teamSelect = document.getElementById('filter-team');
+      const assigneeSelect = document.getElementById('filter-assignee');
+      const statusSelect = document.getElementById('filter-status');
+      const prioritySelect = document.getElementById('filter-priority');
+      const dueSelect = document.getElementById('filter-due');
+      const clearBtn = document.getElementById('clear-filters');
+      const rows = Array.from(document.querySelectorAll('.task-row'));
+      const countBadge = document.getElementById('matching-count');
+
+      function applyFilters() {
+        const q = searchInput.value.trim().toLowerCase();
+        const project = projectSelect.value;
+        const team = teamSelect.value;
+        const assignee = assigneeSelect.value;
+        const status = statusSelect.value;
+        const priority = prioritySelect.value;
+        const due = dueSelect.value;
+
+        let visibleCount = 0;
+        const hasFilter = q || project || team || assignee || status || priority || due;
+
+        rows.forEach((row) => {
+          const text = row.textContent.toLowerCase();
+          const matchQ = !q || text.includes(q);
+          const matchProject = !project || row.dataset.project === project;
+          const matchTeam = !team || row.dataset.team === team;
+          const matchAssignee = !assignee || row.dataset.assignee === assignee;
+          const matchStatus = !status || row.dataset.status === status;
+          const matchPriority = !priority || row.dataset.priority === priority;
+          const matchDue = !due || row.dataset.due === due;
+
+          const visible = matchQ && matchProject && matchTeam && matchAssignee && matchStatus && matchPriority && matchDue;
+          row.style.display = visible ? '' : 'none';
+          if (visible) visibleCount++;
+        });
+
+        countBadge.textContent = hasFilter ? `${visibleCount} matching` : '24 matching';
+      }
+
+      [searchInput, projectSelect, teamSelect, assigneeSelect, statusSelect, prioritySelect, dueSelect].forEach((el) => {
+        el.addEventListener('input', applyFilters);
+        el.addEventListener('change', applyFilters);
+      });
+
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        projectSelect.value = '';
+        teamSelect.value = '';
+        assigneeSelect.value = '';
+        statusSelect.value = '';
+        prioritySelect.value = '';
+        dueSelect.value = '';
+        applyFilters();
+      });
+    })();
+  </script>
+</body></html>
