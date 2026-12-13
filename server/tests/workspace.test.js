@@ -191,7 +191,28 @@ test('Teams, Projects, Tasks, Role Matrix, Archival, and Activity History', asyn
   assert.equal(dash.body.data.tasks.overdue, 1);
   assert.equal(dash.body.data.tasks.byStatus['in-progress'], 1);
 
-  // Archive project preserves tasks/activity, hides from default list, blocks new tasks
+  // Lead hard-deletes a separate task on an active project while activity preserves history
+  const deletableTaskRes = await request(app)
+    .post('/api/tasks')
+    .set('Authorization', `Bearer ${lead.token}`)
+    .set('X-Organization-Id', orgId)
+    .send({ project: projectId, title: 'Temporary task to delete' });
+  assert.equal(deletableTaskRes.status, 201);
+  const deletableTaskId = deletableTaskRes.body.data._id;
+
+  const deleteTaskRes = await request(app)
+    .delete(`/api/tasks/${deletableTaskId}`)
+    .set('Authorization', `Bearer ${lead.token}`)
+    .set('X-Organization-Id', orgId);
+  assert.equal(deleteTaskRes.status, 204);
+
+  const getDeletedTask = await request(app)
+    .get(`/api/tasks/${deletableTaskId}`)
+    .set('Authorization', `Bearer ${lead.token}`)
+    .set('X-Organization-Id', orgId);
+  assert.equal(getDeletedTask.status, 404);
+
+  // Archive project preserves tasks/activity, hides from default list, blocks mutations
   const archiveRes = await request(app)
     .delete(`/api/projects/${projectId}`)
     .set('Authorization', `Bearer ${lead.token}`)
@@ -218,18 +239,18 @@ test('Teams, Projects, Tasks, Role Matrix, Archival, and Activity History', asyn
     .send({ project: projectId, title: 'Blocked task' });
   assert.equal(addOnArchived.status, 400);
 
-  // Lead hard-deletes task while activity preserves history
-  const deleteTaskRes = await request(app)
+  const updateArchivedProject = await request(app)
+    .patch(`/api/projects/${projectId}`)
+    .set('Authorization', `Bearer ${lead.token}`)
+    .set('X-Organization-Id', orgId)
+    .send({ name: 'Should fail' });
+  assert.equal(updateArchivedProject.status, 400);
+
+  const deleteOnArchived = await request(app)
     .delete(`/api/tasks/${taskId}`)
     .set('Authorization', `Bearer ${lead.token}`)
     .set('X-Organization-Id', orgId);
-  assert.equal(deleteTaskRes.status, 204);
-
-  const getDeletedTask = await request(app)
-    .get(`/api/tasks/${taskId}`)
-    .set('Authorization', `Bearer ${lead.token}`)
-    .set('X-Organization-Id', orgId);
-  assert.equal(getDeletedTask.status, 404);
+  assert.equal(deleteOnArchived.status, 400);
 
   const activityRes = await request(app)
     .get('/api/activity')
@@ -317,9 +338,9 @@ test('Task search regex escaping, composable filters, sort allowlist, and pagina
   assert.equal(teamTasks.body.data.length, 1);
   assert.equal(teamTasks.body.data[0].title, 'Render task board');
 
-  // Invalid sort and limit bounds rejected
+  // Invalid sort (including Object prototype keys) and limit bounds rejected
   const badSort = await request(app)
-    .get('/api/tasks?sort=$where')
+    .get('/api/tasks?sort=toString')
     .set('Authorization', `Bearer ${memberA.token}`)
     .set('X-Organization-Id', orgId);
   assert.equal(badSort.status, 400);

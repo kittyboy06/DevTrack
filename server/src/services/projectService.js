@@ -148,6 +148,9 @@ export async function updateProject(orgId, projectId, userId, input) {
   if (!project) {
     throw new AppError(404, 'Project not found.');
   }
+  if (project.isArchived) {
+    throw new AppError(400, 'Archived projects cannot be modified.');
+  }
 
   const changes = {};
 

@@ -104,7 +104,7 @@ export async function listTasks(orgId, query = {}) {
   }
 
   const sortKey = query.sort || '-updatedAt';
-  const sortObj = SORT_ALLOWLIST[sortKey];
+  const sortObj = Object.hasOwn(SORT_ALLOWLIST, sortKey) ? SORT_ALLOWLIST[sortKey] : null;
   if (!sortObj) {
     throw new AppError(400, 'Invalid sort parameter.');
   }
@@ -314,6 +314,14 @@ export async function deleteTask(orgId, userId, taskId) {
   const task = await Task.findOne({ _id: taskId, organization: orgId });
   if (!task) {
     throw new AppError(404, 'Task not found.');
+  }
+
+  const project = await Project.findOne({
+    _id: task.project,
+    organization: orgId
+  }).lean();
+  if (project?.isArchived) {
+    throw new AppError(400, 'Cannot delete tasks in an archived project.');
   }
 
   await Task.deleteOne({ _id: task._id });

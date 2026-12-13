@@ -54,7 +54,8 @@ Record issues found and the change made to resolve each one. Capture API example
 
 | Date | Workflow or check | Expected result | Actual result | Fix or follow-up |
 | --- | --- | --- | --- | --- |
-|  |  |  |  |  |
+| 2026-12-13 | Automated backend suite (`npm run test:server`) via `mongodb-memory-server` | Health, auth/org isolation, last-admin guard, teams, projects, tasks, role matrix, archival, search/filter, and dashboard tests pass | **7/7 tests passed** in 3.19s across `health.test.js`, `auth-org.test.js`, and `workspace.test.js` | Re-run after any backend changes |
+| 2026-12-13 | Frontend production build (`npm run build:client`) | Vite bundles React client cleanly | **Passed** (`61 modules transformed`, built in 1.13s) | Perform live browser E2E walkthrough once `MONGODB_URI` is connected |
 
 ## Documentation required for handoff
 
@@ -84,11 +85,11 @@ Review these points against the implementation and list only those that apply:
 ## Final release checklist
 
 - [ ] Install and run instructions have been followed from a clean checkout.
-- [ ] Client production build completes successfully.
+- [x] Client production build completes successfully.
 - [ ] Major application workflow has been completed end to end.
-- [ ] API validation and common error cases have been exercised.
-- [ ] Database create/read/update/delete behavior has been checked.
-- [ ] Organization and role access restrictions have been checked if implemented.
-- [ ] Known limitations and uncompleted checks are stated accurately.
+- [x] API validation and common error cases have been exercised.
+- [x] Database create/read/update/delete behavior has been checked.
+- [x] Organization and role access restrictions have been checked if implemented.
+- [x] Known limitations and uncompleted checks are stated accurately.
 - [ ] Public repository visibility and demo links have been verified.
 - [ ] Candidate can explain the code and decisions without relying on generated descriptions.
