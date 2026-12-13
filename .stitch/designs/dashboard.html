@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevTrack — Workspace Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #f5f7fa;
+      --bg-surface: #ffffff;
+      --bg-raised: #eceff4;
+      --bg-hover: #e5e9f0;
+      --hairline: rgba(17, 24, 39, 0.08);
+      --hairline-strong: rgba(17, 24, 39, 0.14);
+      --text-primary: #111827;
+      --text-secondary: #4b5565;
+      --text-muted: #6b7487;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.08);
+      --accent-ink: #1d4ed8;
+      --status-backlog: #64748b;
+      --status-todo: #0284c7;
+      --status-in-progress: #2563eb;
+      --status-in-review: #d97706;
+      --status-done: #16a34a;
+      --status-danger: #dc2626;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      background: var(--bg-raised);
+      border-right: 1px solid var(--hairline);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 36px;
+      padding: 0 8px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--text-primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .org-switch {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--hairline);
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 150ms var(--ease);
+    }
+    .org-switch:hover { border-color: var(--hairline-strong); }
+
+    .org-meta { min-width: 0; }
+    .org-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .org-role { font-size: 12px; color: var(--text-muted); }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 16px;
+    }
+
+    .nav-link {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 400;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .nav-link:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .nav-link.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 500;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.05);
+    }
+
+    .icon { width: 16px; height: 16px; flex-shrink: 0; color: var(--text-muted); }
+    .nav-link.active .icon { color: var(--accent-ink); }
+
+    .sidebar-foot {
+      border-top: 1px solid var(--hairline);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .user-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px;
+    }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--hairline);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+    .user-name { font-size: 13px; font-weight: 500; }
+    .user-email { font-size: 12px; color: var(--text-muted); }
+
+    .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    .topbar {
+      height: 60px;
+      padding: 0 32px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 500;
+      line-height: 28px;
+      letter-spacing: -0.015em;
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+
+    .btn {
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 150ms var(--ease);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-secondary {
+      background: var(--bg-surface);
+      border-color: var(--hairline-strong);
+      color: var(--text-primary);
+    }
+    .btn-secondary:hover { background: var(--bg-raised); }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .content {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.05);
+      padding: 20px;
+    }
+
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stat-label { font-size: 13px; color: var(--text-secondary); }
+    .stat-value { font-size: 28px; font-weight: 500; line-height: 32px; color: var(--text-primary); }
+    .stat-value.danger { color: var(--status-danger); }
+    .stat-sub { font-size: 12px; color: var(--text-muted); }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .col-stack { display: flex; flex-direction: column; gap: 24px; }
+
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .card-title { margin: 0; font-size: 15px; font-weight: 500; }
+    .card-meta { font-size: 12px; color: var(--text-muted); }
+
+    .seg-bar {
+      height: 10px;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+      background: var(--bg-raised);
+      margin-bottom: 16px;
+    }
+
+    .status-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .status-cell {
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .status-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+    .status-count { font-size: 16px; font-weight: 500; color: var(--text-primary); }
+
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left;
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--bg-canvas);
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+    }
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--bg-canvas); }
+    .text-right { text-align: right; }
+
+    .table-card { padding: 0; overflow: hidden; }
+    .table-card .card-head { padding: 20px 20px 16px; margin-bottom: 0; }
+
+    .list { display: flex; flex-direction: column; }
+    .list-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .list-item:first-child { padding-top: 0; }
+    .list-item:last-child { padding-bottom: 0; border-bottom: none; }
+    .item-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .item-title { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+    .item-meta { font-size: 12px; color: var(--text-muted); }
+    .due-danger { font-size: 12px; color: var(--status-danger); }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split { grid-template-columns: 1fr; }
+      .status-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .sidebar { display: none; }
+      .topbar, .content { padding-left: 16px; padding-right: 16px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <span class="brand-mark">DT</span>
+          <span>DevTrack</span>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <button class="org-switch" type="button">
+            <div class="org-meta">
+              <div class="org-name">Northstar Engineering</div>
+              <div class="org-role">Admin</div>
+            </div>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+          </button>
+        </div>
+
+        <nav class="nav" aria-label="Workspace navigation">
+          <a class="nav-link active" href="#">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a class="nav-link" href="#">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+            <span>Projects</span>
+          </a>
+          <a class="nav-link" href="#">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Tasks</span>
+          </a>
+          <a class="nav-link" href="#">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Teams</span>
+          </a>
+          <a class="nav-link" href="#">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/></svg>
+            <span>Organization</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="user-row">
+          <span class="avatar">AK</span>
+          <div>
+            <div class="user-name">Afsal Khan</div>
+            <div class="user-email">afsal@northstar.dev</div>
+          </div>
+        </div>
+        <button class="nav-link" style="border: none; background: transparent; width: 100%; cursor: pointer;" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <h1 class="page-title">Workspace dashboard</h1>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <span>All teams</span>
+          </button>
+          <button class="btn btn-primary" type="button">+ New project</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section aria-label="Workspace metrics" class="kpi-grid">
+          <div class="card stat-card">
+            <span class="stat-label">Active projects</span>
+            <span class="stat-value mono">6</span>
+            <span class="stat-sub">4 active, 2 planned</span>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-label">Open tasks</span>
+            <span class="stat-value mono">24</span>
+            <span class="stat-sub">7 in progress</span>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-label">Overdue tasks</span>
+            <span class="stat-value danger mono">3</span>
+            <span class="stat-sub">Due before 2026-05-16</span>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-label">Completed tasks</span>
+            <span class="stat-value mono">14</span>
+            <span class="stat-sub">37% of 38 tracked tasks</span>
+          </div>
+        </section>
+
+        <div class="split">
+          <div class="col-stack">
+            <section class="card">
+              <div class="card-head">
+                <h2 class="card-title">Tasks by status</h2>
+                <span class="card-meta mono">38 total</span>
+              </div>
+              <div class="seg-bar" role="img" aria-label="Task distribution by status">
+                <div style="width: 13.1%; background: var(--status-backlog);" title="Backlog: 5"></div>
+                <div style="width: 21.1%; background: var(--status-todo);" title="To do: 8"></div>
+                <div style="width: 18.4%; background: var(--status-in-progress);" title="In progress: 7"></div>
+                <div style="width: 10.5%; background: var(--status-in-review);" title="In review: 4"></div>
+                <div style="width: 36.9%; background: var(--status-done);" title="Done: 14"></div>
+              </div>
+              <div class="status-row">
+                <div class="status-cell">
+                  <span class="status-name"><span class="dot" style="background: var(--status-backlog);"></span>Backlog</span>
+                  <span class="status-count mono">5</span>
+                </div>
+                <div class="status-cell">
+                  <span class="status-name"><span class="dot" style="background: var(--status-todo);"></span>To do</span>
+                  <span class="status-count mono">8</span>
+                </div>
+                <div class="status-cell">
+                  <span class="status-name"><span class="dot" style="background: var(--status-in-progress);"></span>In progress</span>
+                  <span class="status-count mono">7</span>
+                </div>
+                <div class="status-cell">
+                  <span class="status-name"><span class="dot" style="background: var(--status-in-review);"></span>In review</span>
+                  <span class="status-count mono">4</span>
+                </div>
+                <div class="status-cell">
+                  <span class="status-name"><span class="dot" style="background: var(--status-done);"></span>Done</span>
+                  <span class="status-count mono">14</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="card table-card">
+              <div class="card-head">
+                <h2 class="card-title">Active projects</h2>
+                <a href="#" style="font-size: 13px; font-weight: 500;">View all</a>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Team</th>
+                    <th>Status</th>
+                    <th>Target date</th>
+                    <th class="text-right">Completed</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Core API v3</td>
+                    <td style="color: var(--text-secondary);">Platform</td>
+                    <td><span class="status-name"><span class="dot" style="background: var(--status-in-progress);"></span>Active</span></td>
+                    <td class="mono" style="color: var(--text-secondary);">2026-05-24</td>
+                    <td class="text-right mono">7/12</td>
+                  </tr>
+                  <tr>
+                    <td>Auth &amp; SSO Migration</td>
+                    <td style="color: var(--text-secondary);">Identity</td>
+                    <td><span class="status-name"><span class="dot" style="background: var(--status-in-progress);"></span>Active</span></td>
+                    <td class="mono" style="color: var(--text-secondary);">2026-05-30</td>
+                    <td class="text-right mono">4/9</td>
+                  </tr>
+                  <tr>
+                    <td>Telemetry Pipeline</td>
+                    <td style="color: var(--text-secondary);">Data Infra</td>
+                    <td><span class="status-name"><span class="dot" style="background: var(--status-in-progress);"></span>Active</span></td>
+                    <td class="mono" style="color: var(--text-secondary);">2026-06-06</td>
+                    <td class="text-right mono">2/8</td>
+                  </tr>
+                  <tr>
+                    <td>Billing Engine</td>
+                    <td style="color: var(--text-secondary);">Payments</td>
+                    <td><span class="status-name"><span class="dot" style="background: var(--status-in-progress);"></span>Active</span></td>
+                    <td class="mono" style="color: var(--text-secondary);">2026-06-14</td>
+                    <td class="text-right mono">1/9</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          </div>
+
+          <div class="col-stack">
+            <section class="card">
+              <div class="card-head">
+                <h2 class="card-title">Overdue tasks</h2>
+                <span class="card-meta mono">3</span>
+              </div>
+              <div class="list">
+                <div class="list-item">
+                  <div class="item-row">
+                    <span class="item-title">Rotate OAuth signing keys in staging</span>
+                    <span class="due-danger mono">2026-05-12</span>
+                  </div>
+                  <span class="item-meta">Auth &amp; SSO Migration · Omar Farooq</span>
+                </div>
+                <div class="list-item">
+                  <div class="item-row">
+                    <span class="item-title">Fix rate-limiter Redis fallback timeout</span>
+                    <span class="due-danger mono">2026-05-14</span>
+                  </div>
+                  <span class="item-meta">Core API v3 · Sara Chen</span>
+                </div>
+                <div class="list-item">
+                  <div class="item-row">
+                    <span class="item-title">Validate webhook idempotency keys</span>
+                    <span class="due-danger mono">2026-05-15</span>
+                  </div>
+                  <span class="item-meta">Billing Engine · Afsal Khan</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head">
+                <h2 class="card-title">Recent activity</h2>
+                <a href="#" style="font-size: 12px;">All activity</a>
+              </div>
+              <div class="list">
+                <div class="list-item">
+                  <span style="font-size: 13px;">Sara updated API Rate Limiter to In review</span>
+                  <span class="item-meta mono">14m ago</span>
+                </div>
+                <div class="list-item">
+                  <span style="font-size: 13px;">Afsal assigned Auth Middleware to Omar</span>
+                  <span class="item-meta mono">1h ago</span>
+                </div>
+                <div class="list-item">
+                  <span style="font-size: 13px;">Devon updated Kafka Consumer Offset Sync to Done</span>
+                  <span class="item-meta mono">3h ago</span>
+                </div>
+                <div class="list-item">
+                  <span style="font-size: 13px;">Maya created Invoice PDF Worker in Billing Engine</span>
+                  <span class="item-meta mono">5h ago</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

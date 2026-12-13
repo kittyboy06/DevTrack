@@ -1,0 +1,22 @@
+{
+  "name": "projects/818467113123537258",
+  "projectId": "818467113123537258",
+  "title": "DevTrack — Team Project & Task Tracker",
+  "visibility": "PRIVATE",
+  "projectType": "PROJECT_DESIGN",
+  "origin": "MCP",
+  "deviceType": "DESKTOP",
+  "designSystem": "assets/63a7c9e92e1547e8bd59bfa62a37f048",
+  "screens": {
+    "dashboard": {
+      "id": "4c99f6b89ff547169f8e8f64584fc90d",
+      "sourceScreen": "projects/818467113123537258/screens/4c99f6b89ff547169f8e8f64584fc90d",
+      "title": "DevTrack - Workspace Dashboard",
+      "width": 2560,
+      "height": 2048
+    }
+  },
+  "metadata": {
+    "userRole": "OWNER"
+  }
+}
