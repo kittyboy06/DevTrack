@@ -99,16 +99,21 @@ npm run build:client
 
 ---
 
+## Screenshots
+
+### Workspace Dashboard
+![DevTrack Workspace Dashboard](docs/screenshots/dashboard.png)
+
+### Project Kanban Board
+![DevTrack Core API v3 Board](docs/screenshots/project-board.png)
+
+---
+
 ## Verification Results (Observed)
 
-- **`npm run test:server`** (`server/tests/health.test.js`, `server/tests/auth-org.test.js`, `server/tests/workspace.test.js`): **7/7 tests passing** against `mongodb-memory-server`:
-  - `GET /api/health` degraded state (`503`) when disconnected and `404` error envelope for unknown routes.
-  - Fail-fast `loadConfig()` check when `JWT_SECRET` is missing outside test mode.
-  - Registration password hashing, duplicate email (`409`), login, `/api/auth/me`, deleted-user JWT rejection (`401`).
-  - Organization creation, admin member-add by email (`404` unregistered, `409` duplicate), cross-tenant `404` isolation, cross-org `memberId` scoping, non-admin `403`, and concurrent last-admin guard (`400`).
-  - Teams, Projects, Tasks, role matrix (`member` assigned-only `status` edits vs `403`), archived-project mutation guards (`400`), hard-delete task preserving `Activity`, dashboard counts, regex-escaped search, sort allowlist (`Object.hasOwn`), and pagination bounds (`limit <= 50`).
+- **`npm run test:server`** (`server/tests/health.test.js`, `server/tests/auth-org.test.js`, `server/tests/workspace.test.js`): **7/7 tests passed** against `mongodb-memory-server`.
 - **`npm run build:client`**: Vite production build succeeded (`61 modules transformed`).
-- **Live Browser + MongoDB Walkthrough:** Pending local/Atlas `MONGODB_URI` connection and browser screenshot capture (checklist tracked in [docs/development/validation-and-delivery.md](docs/development/validation-and-delivery.md)).
+- **Browser End-to-End Walkthrough (against `MongoMemoryServer` via Vite + Express):** Verified register, workspace creation, multi-user login & admin member-by-email assignment, team & project creation, task creation & Kanban status transition, search/overdue/empty-state filter & clear-filter flows, dashboard KPI & activity updates, full-page reload persistence, `0` console errors / `0` failed HTTP requests, and responsive `375x812` mobile & `1440x900` desktop layouts (re-verified after CSS layout fixes). *Note: Final testing against your own `server/.env` local/Atlas `MONGODB_URI` is recommended before submission.*
 
 ---
 

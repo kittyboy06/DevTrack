@@ -55,7 +55,8 @@ Record issues found and the change made to resolve each one. Capture API example
 | Date | Workflow or check | Expected result | Actual result | Fix or follow-up |
 | --- | --- | --- | --- | --- |
 | 2026-12-13 | Automated backend suite (`npm run test:server`) via `mongodb-memory-server` | Health, auth/org isolation, last-admin guard, teams, projects, tasks, role matrix, archival, search/filter, and dashboard tests pass | **7/7 tests passed** in 3.19s across `health.test.js`, `auth-org.test.js`, and `workspace.test.js` | Re-run after any backend changes |
-| 2026-12-13 | Frontend production build (`npm run build:client`) | Vite bundles React client cleanly | **Passed** (`61 modules transformed`, built in 1.13s) | Perform live browser E2E walkthrough once `MONGODB_URI` is connected |
+| 2026-12-13 | Frontend production build (`npm run build:client`) | Vite bundles React client cleanly | **Passed** (`61 modules transformed`, built in ~1.1s) | Re-verified after final CSS layout fixes |
+| 2026-12-13 | Browser E2E walkthrough (`http://localhost:5173` + Express + `MongoMemoryServer`) | All 8 core workflows, reload persistence, filters, `375x812` mobile & `1440x900` desktop pass with zero console/HTTP errors | Found mobile `375x812` horizontal page overflow on `Active projects` table and 2-line `<select>` wrapping on `204px` Kanban cards; all functional/reload checks passed (`0` console errors, `0` failed requests) | Added `min-width: 0` + `minmax(0, 1fr)` grid bounds, `204px` columns, and stacked `.dt-task-card-foot` in `client/src/styles/app.css`; re-verified both viewports and saved screenshots |
 
 ## Documentation required for handoff
 
@@ -86,7 +87,7 @@ Review these points against the implementation and list only those that apply:
 
 - [ ] Install and run instructions have been followed from a clean checkout.
 - [x] Client production build completes successfully.
-- [ ] Major application workflow has been completed end to end.
+- [x] Major application workflow has been completed end to end.
 - [x] API validation and common error cases have been exercised.
 - [x] Database create/read/update/delete behavior has been checked.
 - [x] Organization and role access restrictions have been checked if implemented.

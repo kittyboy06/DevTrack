@@ -12,8 +12,8 @@ Use this as a working checklist for the Software Developer Intern assessment. Ch
 
 ## Application readiness
 
-- [ ] A user can complete the main workflow from the React UI.
-- [ ] Data created through the UI is stored in MongoDB and remains after a page reload.
+- [x] A user can complete the main workflow from the React UI.
+- [x] Data created through the UI is stored in MongoDB and remains after a page reload.
 - [x] API endpoints validate required fields, lengths, allowed values, dates, and identifiers.
 - [x] Missing records and invalid requests return useful HTTP status codes and safe error messages.
 - [x] Database unavailable or connection failure is handled and documented.
@@ -38,13 +38,13 @@ Do not describe a planned interaction as completed. If a suggestion was rejected
 ## Repository and README
 
 - [ ] Repository visibility is public and the repository link opens while signed out.
-- [ ] README describes the problem, features, technologies, architecture, setup, and run commands.
-- [ ] README includes screenshots or a short demo link.
-- [ ] README describes Code0 use and includes 3–5 completed activities with verification and outcomes.
-- [ ] README lists test or manual verification results and known limitations.
-- [ ] Setup instructions include environment variables and database requirements.
-- [ ] Example environment files contain placeholders only.
-- [ ] No generated build output, dependency folders, local databases, or secret files are committed.
+- [x] README describes the problem, features, technologies, architecture, setup, and run commands.
+- [x] README includes screenshots or a short demo link.
+- [x] README describes Code0 use and includes 3–5 completed activities with verification and outcomes.
+- [x] README lists test or manual verification results and known limitations.
+- [x] Setup instructions include environment variables and database requirements.
+- [x] Example environment files contain placeholders only.
+- [x] No generated build output, dependency folders, local databases, or secret files are committed.
 - [ ] All demo and repository links have been opened and checked.
 
 ## Final handoff
