@@ -107,6 +107,12 @@ npm run build:client
 ### Project Kanban Board
 ![DevTrack Core API v3 Board](docs/screenshots/project-board.png)
 
+### Cross-Project Task Search & Filters
+![DevTrack Tasks Search and Filters](docs/screenshots/tasks.png)
+
+### Teams & Members
+![DevTrack Teams Directory](docs/screenshots/teams.png)
+
 ---
 
 ## Verification Results (Observed)

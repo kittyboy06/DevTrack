@@ -1,3 +1,4 @@
+import dns from 'node:dns';
 import mongoose from 'mongoose';
 
 const READY_STATE_LABELS = {
@@ -10,6 +11,7 @@ const READY_STATE_LABELS = {
 /**
  * Connects Mongoose to MongoDB with short server-selection timeout so startup
  * errors surface promptly without leaking connection credentials.
+ * Falls back to public DNS resolvers when Windows/local stub DNS refuses SRV lookups.
  */
 export async function connectDatabase(mongoUri) {
   if (!mongoUri) {
@@ -18,9 +20,25 @@ export async function connectDatabase(mongoUri) {
 
   mongoose.set('strictQuery', true);
 
-  await mongoose.connect(mongoUri, {
-    serverSelectionTimeoutMS: 5000
-  });
+  try {
+    await mongoose.connect(mongoUri, {
+      serverSelectionTimeoutMS: 5000
+    });
+  } catch (err) {
+    const isSrvLookupFailure =
+      mongoUri.startsWith('mongodb+srv://') &&
+      typeof err?.message === 'string' &&
+      err.message.includes('querySrv');
+
+    if (!isSrvLookupFailure) {
+      throw err;
+    }
+
+    dns.setServers(['8.8.8.8', '1.1.1.1']);
+    await mongoose.connect(mongoUri, {
+      serverSelectionTimeoutMS: 5000
+    });
+  }
 }
 
 /**
